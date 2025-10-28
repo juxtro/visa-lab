@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visa Lab</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #111, #000);
+      color: #fff;
+      text-align: center;
+    }
+
+    header {
+      background-color: #400;
+      padding: 10px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .buttons {
+      margin: 20px;
+    }
+
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #0af;
+      color: #000;
+      cursor: pointer;
+    }
+
+    .cards-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px;
+    }
+
+    .card-wrapper {
+      perspective: 1000px;
+    }
+
+    .card {
+      width: 280px;
+      height: 180px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #0044cc, #00ccff);
+      box-shadow: 0 0 10px #0ff;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, #0044cc, #00ccff);
+    }
+
+    .card-back {
+      background: #222;
+      transform: rotateY(180deg);
+    }
+
+    .bin {
+      font-size: 1.2rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .copy-btn {
+      background: #fff;
+      color: #0044cc;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal-content {
+      background: #111;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 0 10px #f00;
+    }
+
+    .modal-content button {
+      background-color: #f00;
+      color: #fff;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .cards-container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>⚠️ تأكد أن الرقم الأول في ڤيزا يجب أن يكون 4</header>
+
+  <div class="buttons">
+    <button onclick="generateCards()">🔄 توليد بطاقات</button>
+    <button onclick="showModal()">🤡 شكون حنا</button>
+  </div>
+
+  <div class="cards-container" id="cardsContainer"></div>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <p>أنا متطوع ملّ من البحث عن بطاقات ڤيزا وهمية، فصممت لك هذا المختبر باش تولد وتضحك بلا صداع الراس 😎<br>إذا عجبك، شارك مع صحابك، وإذا ماعجبكش... رجع نولد بطاقة وخلاص!</p>
+      <button onclick="hideModal()">رجع نولد بطاقة</button>
+    </div>
+  </div>
+
+  <script>
+    const names = ["أمين", "سارة", "يونس", "ليلى", "كريم", "هند", "زهير", "نادية", "طارق", "فاطمة", "سفيان", "نورا", "ياسين", "خديجة", "حمزة", "مريم", "عبد الله", "سلمى", "عمر", "نجلاء"];
+    const container = document.getElementById("cardsContainer");
+
+    function generateVisaNumber() {
+      let number = "4";
+      for (let i = 0; i < 15; i++) {
+        number += Math.floor(Math.random() * 10);
+      }
+      return number;
+    }
+
+    function getRandomName() {
+      return names[Math.floor(Math.random() * names.length)];
+    }
+
+    function generateExpiryDate() {
+      const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+      const year = String(new Date().getFullYear() + Math.floor(Math.random() * 5));
+      return `${month}/${year.slice(2)}`;
+    }
+
+    function generateCVV() {
+      return String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+    }
+
+    function generateCards() {
+      container.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const number = generateVisaNumber();
+        const name = getRandomName();
+        const expiry = generateExpiryDate();
+        const cvv = generateCVV();
+        const bin = number.slice(0, 6);
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "card-wrapper";
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => card.classList.toggle("flipped");
+
+        const front = document.createElement("div");
+        front.className = "card-face card-front";
+        front.innerHTML = `
+          <div>
+            <div class="bin">${number}</div>
+            <button class="copy-btn" onclick="event.stopPropagation(); copyBIN('${bin}')">📋 نسخ BIN</button>
+          </div>
+          <div>
+            <p>الاسم: ${name}</p>
+            <p>الصلاحية: ${expiry}</p>
+          </div>
+        `;
+
+        const back = document.createElement("div");
+        back.className = "card-face card-back";
+        back.innerHTML = `
+          <div>
+            <h4>رمز CVV</h4>
+            <p>${cvv}</p>
+          </div>
+        `;
+
+        card.appendChild(front);
+        card.appendChild(back);
+        wrapper.appendChild(card);
+        container.appendChild(wrapper);
+      }
+    }
+
+    function copyBIN(bin) {
+      navigator.clipboard.writeText(bin);
+      alert(`تم نسخ BIN: ${bin}`);
+    }
+
+    function showModal() {
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    function hideModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+  </script>
+</body>
+</html>
